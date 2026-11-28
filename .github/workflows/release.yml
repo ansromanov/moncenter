@@ -1,0 +1,51 @@
+name: Release
+
+# A release is a tag `vX.Y.Z` matching __version__ in app/moncenter.py and the widget's
+# package/metadata.json. It runs the tests and creates the GitHub release with a source
+# archive, its checksum and notes made from Conventional Commits.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Dependencies
+        run: |
+          pacman -Syu --noconfirm --needed git github-cli git-cliff python pyside6 jq
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: The tag matches the version
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          for found in "$(sed -n 's/^__version__ = "\(.*\)"/\1/p' app/moncenter.py)" \
+                       "$(jq -r .KPlugin.Version package/metadata.json)"; do
+            [ "$found" = "$v" ] || { echo "::error::tag $GITHUB_REF_NAME but a version file says $found"; exit 1; }
+          done
+      - name: Tests
+        run: tests/run.sh
+      - name: Source archive, checksum and notes
+        run: |
+          set -euo pipefail
+          name="moncenter-${GITHUB_REF_NAME#v}"
+          git archive --format=tar.gz --prefix="$name/" -o "$name.tar.gz" "$GITHUB_REF_NAME"
+          sha256sum "$name.tar.gz" > SHA256SUMS
+          git-cliff --latest --strip header --output notes.md
+          [ -s notes.md ] || echo "Release ${GITHUB_REF_NAME}." > notes.md
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" moncenter-*.tar.gz SHA256SUMS \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

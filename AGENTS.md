@@ -50,4 +50,6 @@ fix; say in the pull request which monitor you tried a change on, or why you cou
   (`feat:`, `fix:`, `docs:`, `refactor:`, `ci:`, `chore:`).
 - Files stay at or below 800 lines (`scripts/check-file-size.py`). Split the file; never raise the limit.
 - Update README.md in the same pull request as the behaviour.
+- A release is a tag `vX.Y.Z` that matches `__version__` in `app/moncenter.py` and `package/metadata.json`;
+  bump both in a `chore(release): vX.Y.Z` pull request, then tag the merge commit. The release workflow does the rest.
 - Never commit secrets. CI scans for them; a finding is a blocker, not noise.
