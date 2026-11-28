@@ -58,6 +58,14 @@ class Qml(unittest.TestCase):
         self.assertNotIn("Error", r.stderr)
 
 
+class Version(unittest.TestCase):
+    def test_semver_and_same_as_the_widget(self):
+        import json
+        self.assertRegex(m.__version__, r"^\d+\.\d+\.\d+$")
+        meta = json.loads((ROOT / "package/metadata.json").read_text())
+        self.assertEqual(meta["KPlugin"]["Version"], m.__version__)
+
+
 class Installer(unittest.TestCase):
     def test_syntax_and_help(self):
         sh = str(ROOT / "install.sh")

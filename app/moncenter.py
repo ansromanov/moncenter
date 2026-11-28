@@ -16,6 +16,9 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
+# The release version: a tag vX.Y.Z must match it (and package/metadata.json).
+__version__ = "0.1.0"
+
 # shortcut: drives ddcutil's default (first) display only; add --display N when a second monitor appears.
 # Features MonCenter reads: unsupported ones just come back as ERR.
 READ_CODES = ["10", "12", "87", "14", "16", "18", "1A", "60", "62", "8D", "C0"]
