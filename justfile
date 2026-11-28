@@ -2,7 +2,7 @@ default:
     @just --list
 
 # the full local gate; CI runs the same checks
-check: lint file-size test
+check: lint file-size test tests-changed
 
 # ruff (pyflakes, pycodestyle) and shellcheck
 lint:
@@ -20,3 +20,7 @@ test:
 # install for the current user
 install:
     ./install.sh
+
+# a change to production code comes with a test (see AGENTS.md)
+tests-changed base="origin/main":
+    python3 scripts/require-tests.py {{base}}
