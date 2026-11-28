@@ -31,6 +31,11 @@ just check   # ruff, shellcheck, the file-size gate, then tests/run.sh
 
 ## Testing
 
+Every feature and fix starts with a failing test: write the test, run it and see it fail, then change the
+code until it passes. CI (`scripts/require-tests.py`) fails a pull request that changes production code
+without changing a test; for a change that cannot have one (a pure move, a comment), write
+`[skip-tests: <reason>]` in the pull request description.
+
 `tests/run.sh` needs no monitor: it covers the output parsers, loads `Main.qml` offscreen and
 checks the installer. Add a parser test with real `ddcutil` output for every monitor quirk you
 fix; say in the pull request which monitor you tried a change on, or why you could not.
