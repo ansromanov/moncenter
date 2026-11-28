@@ -51,7 +51,10 @@ class Qml(unittest.TestCase):
                 "from PySide6.QtQuickControls2 import QQuickStyle\nQQuickStyle.setStyle('Basic')\n"
                 "a = QApplication([]); e = QQmlApplicationEngine(); ddc = m.Ddc()\n"
                 "e.rootContext().setContextProperty('ddc', ddc); e.rootContext().setContextProperty('startHidden', False)\n"
-                "e.load(%r); sys.exit(0 if e.rootObjects() else 1)\n") % (str(ROOT / "app"), str(ROOT / "app/Main.qml"))
+                "e.load(%r); ok = bool(e.rootObjects())\n"
+                # Delete the engine before ddc: at interpreter exit the order is not fixed, and
+                # bindings re-evaluated against a deleted ddc print TypeErrors.
+                "del e; sys.exit(0 if ok else 1)\n") % (str(ROOT / "app"), str(ROOT / "app/Main.qml"))
         r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                            env={**os.environ, "QT_QPA_PLATFORM": "offscreen"}, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
