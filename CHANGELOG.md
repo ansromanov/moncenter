@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.1 (2026-12-05)
+
+### Bug fixes
+- **release:** Refuse 1.0 without STABLE (#27)
+
+### Documentation
+- Review before auto-merge (#23)
+- Review marker names the local head commit (#28)
+
 ## v0.1.0 (2026-11-30)
 
 ### Bug fixes
