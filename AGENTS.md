@@ -64,7 +64,10 @@ fix; say in the pull request which monitor you tried a change on, or why you cou
   (`feat:`, `fix:`, `docs:`, `refactor:`, `ci:`, `chore:`).
 - Files stay at or below 800 lines (`scripts/check-file-size.py`). Split the file; never raise the limit.
 - Update README.md in the same pull request as the behaviour.
-- Releases are automatic except the decision to publish: after every merge to `main`, `release-pr.yml`
-  keeps the pull request `chore(release): vX.Y.Z` up to date (the version and the notes come from the
-  Conventional Commits). The owner merges it to publish. Never bump the version or write release notes by hand.
+- Releases are automatic except the decision to publish: `release-pr.yml` keeps the pull
+  request `chore(release): vX.Y.Z` up to date once a day (03:00 UTC) and on demand (`gh workflow run
+  release-pr.yml`), never on every merge (the version and the notes come from the Conventional Commits).
+  Dispatch it only when a release is due (a security fix, a broken released version, a fix someone is
+  waiting for, a deployment that needs the version) and say why in the run's summary or a comment.
+  Only the owner merges it to publish. Never bump the version or write release notes by hand.
 - Never commit secrets. CI scans for them; a finding is a blocker, not noise.
