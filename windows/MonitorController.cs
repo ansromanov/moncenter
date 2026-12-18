@@ -99,6 +99,18 @@ internal sealed class MonitorController : IDisposable
         finally { _io.Release(); }
     }
 
+    public async Task<uint?> ReadValueAsync(byte code)
+    {
+        await _io.WaitAsync();
+        try
+        {
+            return await Task.Run<uint?>(() =>
+                !_disposed && GetVCPFeatureAndVCPFeatureReply(_monitor, code, out _, out var value, out _)
+                    ? value : null);
+        }
+        finally { _io.Release(); }
+    }
+
     public void Dispose()
     {
         _io.Wait();

@@ -520,9 +520,44 @@ public sealed partial class MainWindow : Window
         _pending.Clear();
         try
         {
+            string? error = null;
             foreach (var pair in batch)
-                if (!await _monitor.WriteAsync(pair.Key, pair.Value))
-                    SetError($"The monitor rejected VCP code {pair.Key:X2}. Check that DDC/CI is enabled.");
+            {
+                var written = await _monitor.WriteAsync(pair.Key, pair.Value);
+                // Keep the original connection for input changes and their safety countdown.
+                if (!written && pair.Key != 0x60 && _previousInput < 0 && !_quitting)
+                {
+                    var replacement = await MonitorController.OpenFirstAsync();
+                    if (replacement is not null)
+                    {
+                        if (!_quitting && replacement.Name == _monitor.Name)
+                        {
+                            _monitor.Dispose();
+                            _monitor = replacement;
+                            written = await _monitor.WriteAsync(pair.Key, pair.Value);
+                        }
+                        else replacement.Dispose();
+                    }
+                }
+
+                if (pair.Key == 0x60)
+                {
+                    if (!written) error = "Could not change the monitor input.";
+                    continue;
+                }
+
+                var actual = await _monitor.ReadValueAsync(pair.Key);
+                if (!_pending.ContainsKey(pair.Key))
+                {
+                    if (actual is { } value) _values[pair.Key] = value;
+                    else _values.Remove(pair.Key);
+                }
+                if (!written || actual != pair.Value)
+                    error = $"Could not confirm VCP {pair.Key:X2}. Use Re-read monitor to refresh.";
+            }
+            UpdateControls();
+            _errorLabel!.Text = error ?? "";
+            _statusLabel!.Text = error ?? "Monitor ready";
         }
         catch (Exception ex) { SetError(ex.Message); }
         finally
