@@ -1,7 +1,7 @@
 # package
 
-Подробные общие правила находятся в [руководстве](../AGENT-GUIDE.md).
+See the [project guide](../AGENT-GUIDE.md).
 
 - `package/` — the KDE Plasma 6 panel widget with the same controls.
 
-Проверяй изменения командой из раздела Gate в руководстве. Для изменения поведения соблюдай правила тестирования проекта.
+Use the verification commands in the linked guide. Follow the project testing rules for behavior changes.
