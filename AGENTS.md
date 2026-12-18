@@ -1,9 +1,12 @@
 # moncenter
 
-- Перед изменением прочитай инструкции каталогов по пути к файлу.
-- Общие правила, проверки и поставка описаны в [.agents/guide.md](.agents/guide.md).
-- Используй локальные проверки для итераций и обязательный CI перед слиянием.
+- Read the instructions in each directory along the path to your changes.
+- See the shared workflow, checks, and delivery rules in [.agents/guide.md](.agents/guide.md).
+- Run focused local checks during development and required CI before merging.
 
 - [tests/](tests/AGENTS.md)
 - [.github/workflows/](.github/workflows/AGENTS.md)
 - [docs/](docs/AGENTS.md)
+- [app/](app/AGENTS.md)
+- [package/](package/AGENTS.md)
+- [scripts/](scripts/AGENTS.md)

@@ -1,5 +1,5 @@
 # docs
 
-Общие правила и команды находятся в [руководстве](../.agents/guide.md).
+See shared rules and commands in the [project guide](../.agents/guide.md).
 
-Для проверки используй команды из разделов Gate и Testing руководства.
+Use the verification commands in the linked guide.
